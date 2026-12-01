@@ -185,12 +185,53 @@ git push
 
 > 不用每道题都推送，**每天刷完一次性 push** 就行，GitHub 主页就会多一个绿格子。
 
-### 关于代理 / 不开代理也能推送
+### 关于代理 / 不开代理也能推送（SSH 原理与配置）
 
-- **推荐使用 SSH（端口 443）**：配置好 SSH 公钥后，**开代理、不开代理都能直接 `git push` / `git pull`**，不需要来回改代理设置。
-- **如果某天需要用 HTTPS 走代理 / 取消代理**：
-  - 走代理（Clash 等，端口 `7897`）：`git config --global http.https://github.com.proxy http://127.0.0.1:7897`
-  - 取消代理：`git config --global --unset http.https://github.com.proxy`
+本仓库已经切到 **SSH 协议**（`git@github.com:LiSuhuan/lanqiao-cpp.git`），**开代理、不开代理都能直接 `git push` / `git pull`**，不用来回改代理设置。
+
+#### 1. 为什么把公钥加到 GitHub 就能免密推送？
+
+这用的是 **非对称加密**，你电脑上有一对密钥文件（在 `C:\Users\lenovo\.ssh\` 里）：
+
+- **公钥**（`id_ed25519.pub`）：相当于「挂锁」，可以公开。你刚才把它粘贴到了 GitHub 的 SSH Keys 设置里，等于在 GitHub 仓库门上挂上了你的锁。
+- **私钥**（`id_ed25519`）：相当于「钥匙」，**绝对不要发给别人或传到网上**。它只存在你自己的电脑里。
+
+每次 `git push` 时：GitHub 用你上传的公钥发一道验证题 → 你电脑上的 SSH 自动用私钥算出答案 → 验证通过，直接放行，全程不用输密码。
+
+#### 2. 为什么 SSH 走 443 端口可以不管开不开代理？
+
+- **HTTPS 方式**（`https://github.com/...`）：在国内直连容易超时；而如果给 git 写死本地代理端口，一旦关掉代理软件又会报 `Failed to connect to 127.0.0.1`。
+- **SSH 方式**（`git@github.com:...`）：不走 HTTP 代理配置，直连 GitHub 很稳；但默认用的是 22 端口，部分校园网/公司网会封 22 端口。
+- **折中方案（本机已配好）**：GitHub 官方支持把 SSH 流量走 **443 端口**（`ssh.github.com:443`）。我们在 `C:\Users\lenovo\.ssh\config` 里加了这段配置：
+
+```sshconfig
+Host github.com
+    HostName ssh.github.com
+    Port 443
+    User git
+    IdentityFile C:/Users/lenovo/.ssh/id_ed25519
+    IdentitiesOnly yes
+```
+
+含义：凡是连接 `github.com` 的 SSH 请求，自动改连 `ssh.github.com` 的 `443` 端口，并指定用 `id_ed25519` 这把私钥验证。所以**开代理（系统代理或 TUN 模式）和关代理都能稳定推拉**。
+
+#### 3. 以后换新电脑怎么配这套 SSH？
+
+```powershell
+# 1. 生成一对新的 Ed25519 密钥（一路回车即可）
+ssh-keygen -t ed25519 -C "你的邮箱"
+
+# 2. 查看公钥内容，复制到 https://github.com/settings/ssh/new
+Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
+
+# 3. 把上面的 Host github.com 配置写进 C:\Users\<用户名>\.ssh\config
+
+# 4. 测试连通性（看到 "Hi LiSuhuan! You've successfully authenticated" 即成功）
+ssh -T git@github.com
+```
+
+> Windows 上如果提示 `WARNING: UNPROTECTED PRIVATE KEY FILE`（私钥权限太宽），执行一次收紧权限即可：
+> `icacls "$env:USERPROFILE\.ssh\id_ed25519" /inheritance:r /grant:r "${env:USERNAME}:(R)"`
 
 ---
 
@@ -242,7 +283,8 @@ git push
 ### 换一台电脑刷题
 
 ```bash
-git clone https://github.com/LiSuhuan/lanqiao-cpp.git
+# 配好 SSH 后用 SSH 地址克隆（推荐，不开代理也能推拉）
+git clone git@github.com:LiSuhuan/lanqiao-cpp.git
 # 刷完照常 add / commit / push；回到原电脑先 git pull
 ```
 
