@@ -262,6 +262,42 @@ flowchart LR
    - `program`：要调试的 exe 路径；`cwd`：运行时的工作目录（所以 `freopen("in.txt")` 会找源文件同目录的 `in.txt`）。
    - `-enable-pretty-printing`：让 gdb 能美观展开 `std::vector`、`std::string`、`std::map` 的内容，而不是显示一堆底层指针。
 
+### 5.1 在 VS Code 里怎么运行 C++ 代码？（全场景对照）
+
+因为 VS Code 没有「内置一键运行」，不同场景下有 **6 种运行方式**，看懂它们的本质就不会迷糊：
+
+| 场景 | 运行方式 | 怎么操作 | 底层其实在干什么 |
+|---|---|---|---|
+| **算法刷题（多组样例）** | **CPH 插件** | 左侧点 CPH 图标 → 贴样例 → 点 `Run All` | 插件自动调用 `g++` 编译，把每组 Input 喂给 `.exe`，对比 stdout 是否等于 Expected Output |
+| **单文件快速运行** | **`Ctrl+Shift+B`** | 打开 `.cpp` → 保存 → 按 `Ctrl+Shift+B` | 触发 `.vscode/tasks.json` 里设为默认的 `run` 任务：先调 `g++` 编译到 `build/`，再在终端执行 `.exe` |
+| **单文件读长样例** | **任务 `run < in.txt`** | `Ctrl+Shift+P` → `运行任务` → `run < in.txt` | 和上面一样，只是用 `< in.txt` 把文件内容重定向成标准输入 |
+| **单文件找 Bug** | **`F5` 断点调试** | 行号左边点红点 → 按 `F5` | 触发 `launch.json` → 先调 `build-debug`（`-g -O0 -DLOCAL`）→ 启动 `gdb` 挂载运行 |
+| **任意场景/排查问题** | **终端手动敲命令** | `` Ctrl+` `` 打开底部终端 → 敲 `g++` 和 `.\xxx.exe` | 最纯粹的方式，不依赖任何 VS Code 插件或 JSON 配置，换任何电脑都能用 |
+| **多文件 / 大项目** | **CMake Tools 插件** | 底部状态栏点 **Build** → 点 **▶（运行）** 或 **🐞（调试）** | 调用 `cmake --build build` 编译整个工程，再运行/调试 `CMakeLists.txt` 里的目标可执行文件 |
+
+#### 两个最容易踩坑的「按钮/插件」说明
+
+1. **右上角 `▷`（运行 C/C++ 文件）小三角按钮**：
+   - 这是微软 `C/C++` 插件自带的快捷入口，点它会弹出一堆编译配置让你选，而且默认不走你自定义的参数（如 `-std=c++11`、输出到 `build/`），经常在源码目录拉一堆 `.exe` 出来。
+   - **建议**：单文件刷题直接用 **CPH / `Ctrl+Shift+B` / `F5`**；大项目用底部状态栏的 **CMake Tools** 按钮，基本不用去点右上角那个小三角。
+2. **网上的 `Code Runner` 插件**：
+   - 很多旧教程让装 `Code Runner`，但它默认输出在只读的「输出（Output）」面板里，**无法输入 `cin` 数据**（必须改设置切回终端），而且不支持多文件工程和断点调试。
+   - 既然你已经配好了 `tasks.json` + `launch.json` + `CPH` + `CMake Tools`，**完全不需要装 `Code Runner`**。
+
+#### 手动在 VS Code 底部终端编译运行的标准姿势
+
+按 `` Ctrl+` `` 打开底部终端（Windows 默认 PowerShell），任何单文件都可以这样跑：
+
+```powershell
+# 编译（-std=c++11 或 c++17，-Wall 开警告，-o 指定输出文件）
+g++ -std=c++11 -O2 -Wall main.cpp -o main.exe
+
+# 运行（PowerShell 里运行当前目录程序必须加 .\）
+.\main.exe
+
+# 如果程序在等输入（如 while(cin >> n)），输完后按 Ctrl+Z 再回车结束输入；强行中止按 Ctrl+C
+```
+
 ### 小项目 vs 大项目：插件选择
 
 - **单文件刷题**：用微软官方 `C/C++ (cpptools)` + `tasks.json` + `launch.json` 最省事。
