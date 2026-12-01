@@ -3,6 +3,8 @@
 目标：**2027 年蓝桥杯省赛（C/C++ 组）**，零基础起步，主线跟 [代码随想录](https://programmercarl.com/)。
 
 > 具体比赛日期、组别（A/B/C 组）和考场环境以 [蓝桥杯官网](https://dasai.lanqiao.cn/) 的通知为准。
+>
+> 📖 **每道题怎么建文件、编译、调试、提交 git：见 [WORKFLOW.md](WORKFLOW.md)**
 
 ---
 

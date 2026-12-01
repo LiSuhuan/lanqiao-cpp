@@ -1,0 +1,235 @@
+# 每道题的完整流程（VS Code + Git 速查）
+
+> 第一次用先通读一遍，之后当速查表用。快捷键都是 Windows 下的。
+
+---
+
+## 0. 一次性准备
+
+### 打开刷题文件夹
+
+- VS Code 菜单 **文件 → 打开文件夹**，选 `E:\resposity\code\algorithm`
+- 或者在任意终端输入：`code E:\resposity\code\algorithm`
+- 如果弹出「是否信任此文件夹的作者」→ 点 **信任**（不信任的话编译任务和调试都用不了）
+
+> ⚠️ 一定要**打开整个文件夹**，不要只打开单个 .cpp 文件，否则 `.vscode` 里的编译/调试配置不会生效。
+
+### 认识界面（左侧竖排图标）
+
+| 图标 | 名称 | 快捷键 | 用途 |
+|---|---|---|---|
+| 📄 | 资源管理器 | `Ctrl+Shift+E` | 看文件、新建文件 |
+| 🔍 | 搜索 | `Ctrl+Shift+F` | 全局搜索 |
+| 🔀 | 源代码管理 | `Ctrl+Shift+G` | Git 提交、推送 |
+| ▶🐞 | 运行和调试 | `Ctrl+Shift+D` | 断点调试 |
+| 🧪 | CPH（一个烧杯/对勾图标） | — | 跑样例 |
+| — | 终端 | `` Ctrl+` `` | 打开/关闭底部终端 |
+
+---
+
+## 1. 每道题的流程（7 步）
+
+以 **LeetCode 27. 移除元素** 为例。
+
+### ① 力扣上做题
+
+在 leetcode.cn 读题 → 先自己想 10~20 分钟 → 写核心代码 → 提交通过（做不出来就看代码随想录的讲解）。
+
+### ② 在 VS Code 里新建文件
+
+1. 资源管理器里，在 `01_array` 文件夹上**右键 → 新建文件**
+2. 文件名输入：`0027_remove_element.cpp`，回车
+
+命名规则：**4 位题号 + 下划线 + 英文小写名**。不要用中文、不要有空格。
+卡码网题：`kamacoder/km0058_range_sum.cpp`；蓝桥真题：`lanqiao/2024_provincial_B/a_xxx.cpp`。
+
+### ③ 写 ACM 形式的代码
+
+在空文件里输入 `acm`，按 **Tab** → 自动展开模板。然后：
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+// 1) 把力扣上通过的 Solution 原样粘过来
+class Solution {
+public:
+    int removeElement(vector<int>& nums, int val) {
+        int slow = 0;
+        for (int fast = 0; fast < (int)nums.size(); fast++)
+            if (nums[fast] != val) nums[slow++] = nums[fast];
+        return slow;
+    }
+};
+
+int main() {
+#ifdef LOCAL
+    freopen("in.txt", "r", stdin);
+#endif
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // 2) 自己设计输入格式：第一行 n val，第二行 n 个数
+    int n, val;
+    cin >> n >> val;
+    vector<int> nums(n);
+    for (int i = 0; i < n; i++) cin >> nums[i];
+
+    // 3) 调用并输出
+    int k = Solution().removeElement(nums, val);
+    cout << k << "\n";
+    for (int i = 0; i < k; i++) cout << nums[i] << (i + 1 < k ? " " : "\n");
+    return 0;
+}
+```
+
+其他片段：`readvec`（读 n 个数）、`listnode`（链表工具）、`treenode`（二叉树工具）。
+
+`Ctrl+S` 保存。
+
+### ④ 跑样例（三选一，推荐 A）
+
+#### A. CPH 插件（推荐，能自动判对错）
+
+1. 打开 .cpp 文件，点左侧 **CPH 图标**（或 `Ctrl+Alt+B`）
+2. 第一次会问「创建测试用例？」→ 点 **Create Problem**（或 **New Testcase**）
+3. **Input** 框粘贴：
+   ```
+   4 3
+   3 2 2 3
+   ```
+   **Expected Output** 框粘贴：
+   ```
+   2
+   2 2
+   ```
+4. 点 **+ New Testcase** 可以再加几组，最后点 **Run All**
+5. 结果：绿色 **Passed** ✅ / 红色 **Failed** ❌（会显示你的输出和期望输出对比）/ **TLE** 超时
+
+> 在洛谷、Codeforces 等网站，装了浏览器插件 Competitive Companion 后点一下就能自动导入样例，不用手动粘贴。
+
+#### B. 编译运行，手动输入：`Ctrl+Shift+B`
+
+- 底部终端会弹出来等你输入，输完数据回车即可看到输出
+- 如果代码是 `while (cin >> n)` 多组输入，程序会一直等待；输完后按 **`Ctrl+Z` 再回车** 表示输入结束（Windows 的 EOF）
+
+#### C. 从文件读：`in.txt`
+
+1. 在**同一个文件夹**里新建 `in.txt`，把样例粘进去
+2. `Ctrl+Shift+P` → 输入「运行任务」→ 选 **run < in.txt**
+
+> `in.txt` 已经被 git 忽略，不会提交上去；每个文件夹一个，做下一题时直接覆盖内容即可。
+
+### ⑤ 出错了就调试：`F5`
+
+1. 把样例写进同目录的 `in.txt`（调试时自动从这里读，不用手动输入）
+2. 在行号左边**单击**，出现红点 = 断点
+3. 按 **F5** 开始调试，程序停在断点处
+
+| 操作 | 快捷键 |
+|---|---|
+| 继续运行到下一个断点 | `F5` |
+| 单步跳过（不进函数） | `F10` |
+| 单步进入函数 | `F11` |
+| 跳出当前函数 | `Shift+F11` |
+| 停止调试 | `Shift+F5` |
+
+- 左侧 **变量** 面板能看到所有局部变量，vector 也能展开看
+- 鼠标悬停在变量上能看值
+- **监视** 面板可以输入表达式，比如 `nums[slow]`、`fast - slow`
+
+> 编译报错时：看底部 **问题** 面板（`Ctrl+Shift+M`），双击错误能跳到对应行。
+
+### ⑥ Git 提交
+
+**方法一：VS Code 图形界面（推荐）**
+
+1. 按 `Ctrl+Shift+G` 打开源代码管理
+2. 「更改」下面会列出新增/修改的文件（`U` = 新文件，`M` = 修改过）
+3. 点文件可以看改了什么；鼠标移到「更改」那一行点 **+**，全部暂存
+4. 上方输入框写提交信息，例如：`0027 移除元素`
+5. 点 **✓ 提交**（或 `Ctrl+Enter`）
+
+**方法二：终端命令**
+
+```bash
+git add .
+git commit -m "0027 移除元素"
+```
+
+### ⑦ 推送到 GitHub
+
+- 图形界面：提交后点 **同步更改**（或底部状态栏的 ↑↓ 图标）
+- 终端：`git push`
+
+> 不用每道题都推送，**每天刷完一次性 push** 就行，GitHub 主页就会多一个绿格子。
+
+---
+
+## 2. 每天的节奏
+
+```
+打开 VS Code（会自动打开上次的文件夹）
+  ↓
+复习：重做昨天的错题（不看答案）
+  ↓
+新题 × 2~4：每道题 ① → ⑥
+  ↓
+睡前：git push（⑦）
+```
+
+---
+
+## 3. Git 速查
+
+### 概念（只需要懂这四个）
+
+```
+工作区（你改的文件） --git add--> 暂存区 --git commit--> 本地仓库 --git push--> GitHub
+```
+
+### 常用命令
+
+| 命令 | 作用 |
+|---|---|
+| `git status` | 看哪些文件改了、哪些还没提交 |
+| `git add .` | 暂存所有改动 |
+| `git commit -m "说明"` | 提交 |
+| `git push` | 推送到 GitHub |
+| `git pull` | 从 GitHub 拉取（换电脑时用） |
+| `git log --oneline` | 看提交历史 |
+| `git diff` | 看还没暂存的改动 |
+
+### 后悔药
+
+| 情况 | 命令 |
+|---|---|
+| 某个文件改乱了，想恢复到上次提交的样子 | `git restore 文件名`（图形界面：文件上点 ↶ 放弃更改） |
+| `git add` 多了，想取消暂存 | `git restore --staged 文件名` |
+| 提交信息写错了（还没 push） | `git commit --amend -m "新的说明"` |
+| 刚才的提交不要了，但保留代码（还没 push） | `git reset --soft HEAD~1` |
+
+> ⚠️ 已经 push 的提交不要用 `--amend` / `reset`，否则需要强制推送，容易出问题。
+
+### 换一台电脑刷题
+
+```bash
+git clone https://github.com/<你的用户名>/lanqiao-cpp.git
+# 刷完照常 add / commit / push；回到原电脑先 git pull
+```
+
+---
+
+## 4. 常见问题
+
+| 现象 | 原因 / 解决 |
+|---|---|
+| `Ctrl+Shift+B` 没反应或提示找不到任务 | 没有用「打开文件夹」方式打开 `algorithm`；或者文件夹没有信任 |
+| 编译报 `cannot open output file ... Permission denied` | 上一次运行的程序还没结束（还在等输入）。在终端按 `Ctrl+C` 或点垃圾桶关掉终端再编译 |
+| 程序运行后一直不结束 | 在等输入。手动输入模式下按 `Ctrl+Z` 回车结束输入 |
+| CPH 显示 TLE | 死循环，或者算法太慢。默认超时 3 秒 |
+| 用了 `auto [a, b]` 报错 | 这是 C++17 语法，考场不支持，本地已按 C++11 编译。改成 `.first` / `.second` |
+| 中文输出乱码 | 尽量别输出中文（OJ 也不需要）；终端任务里已经设置了 UTF-8 |
+| F5 后读不到输入 | 检查 `in.txt` 是否和 .cpp **在同一个文件夹** |
+| `git push` 失败提示 `rejected` | 远端有你本地没有的提交（比如在别的电脑推过）。先 `git pull` 再 `git push` |
