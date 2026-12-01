@@ -1,0 +1,25 @@
+{
+    // F5：以 -DLOCAL 编译当前文件并用 gdb 调试
+    // 模板里的 #ifdef LOCAL freopen("in.txt") 会自动从源文件同目录的 in.txt 读入
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug current file (gdb)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/${fileBasenameNoExtension}_dbg.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "D:/MingW/mingw64/bin/gdb.exe",
+            "setupCommands": [
+                { "description": "Pretty-print STL", "text": "-enable-pretty-printing", "ignoreFailures": true },
+                { "description": "Intel 汇编风格", "text": "-gdb-set disassembly-flavor intel", "ignoreFailures": true }
+            ],
+            "preLaunchTask": "build-debug"
+        }
+    ]
+}

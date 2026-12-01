@@ -1,0 +1,60 @@
+{
+    // Ctrl+Shift+B：编译并运行当前文件（手动输入）
+    // Ctrl+Shift+P -> "运行任务"：可选择其他任务
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "detail": "g++ -std=c++11 -O2 编译当前文件到 build/",
+            "type": "process",
+            "command": "D:/MingW/mingw64/bin/g++.exe",
+            "args": [
+                "-std=c++11", "-O2", "-Wall", "-Wextra",
+                "-Wl,--stack=268435456",
+                "${file}",
+                "-o", "${workspaceFolder}/build/${fileBasenameNoExtension}.exe"
+            ],
+            "options": { "cwd": "${fileDirname}" },
+            "problemMatcher": ["$gcc"],
+            "presentation": { "reveal": "silent", "clear": true }
+        },
+        {
+            "label": "build-debug",
+            "detail": "带 -g -DLOCAL 的调试版本（F5 用）",
+            "type": "process",
+            "command": "D:/MingW/mingw64/bin/g++.exe",
+            "args": [
+                "-std=c++11", "-g", "-O0", "-Wall", "-Wextra", "-DLOCAL",
+                "-Wl,--stack=268435456",
+                "${file}",
+                "-o", "${workspaceFolder}/build/${fileBasenameNoExtension}_dbg.exe"
+            ],
+            "options": { "cwd": "${fileDirname}" },
+            "problemMatcher": ["$gcc"],
+            "presentation": { "reveal": "silent", "clear": true }
+        },
+        {
+            "label": "run",
+            "detail": "编译并运行（在终端里手动输入）",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": ["/c", "chcp 65001 >nul && \"${workspaceFolder}\\build\\${fileBasenameNoExtension}.exe\""],
+            "options": { "cwd": "${fileDirname}" },
+            "dependsOn": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+            "group": { "kind": "build", "isDefault": true }
+        },
+        {
+            "label": "run < in.txt",
+            "detail": "编译并运行，从同目录 in.txt 读入",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": ["/c", "chcp 65001 >nul && \"${workspaceFolder}\\build\\${fileBasenameNoExtension}.exe\" < in.txt"],
+            "options": { "cwd": "${fileDirname}" },
+            "dependsOn": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true }
+        }
+    ]
+}
