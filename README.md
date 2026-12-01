@@ -5,6 +5,7 @@
 > 具体比赛日期、组别（A/B/C 组）和考场环境以 [蓝桥杯官网](https://dasai.lanqiao.cn/) 的通知为准。
 >
 > 📖 **每道题怎么建文件、编译、调试、提交 git：见 [WORKFLOW.md](WORKFLOW.md)**
+> 🛠️ **C++ 编译链、MinGW/GCC/MSVC、VS Code 配置与大项目工程指南：见 [docs/CPP_TOOLCHAIN_GUIDE.md](docs/CPP_TOOLCHAIN_GUIDE.md)**
 
 ---
 
