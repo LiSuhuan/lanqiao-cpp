@@ -160,10 +160,37 @@ git commit -m "0027 移除元素"
 
 ### ⑦ 推送到 GitHub
 
-- 图形界面：提交后点 **同步更改**（或底部状态栏的 ↑↓ 图标）
-- 终端：`git push`
+你的仓库地址：<https://github.com/LiSuhuan/lanqiao-cpp>（已经和本地 `E:\resposity\code\algorithm` 绑定好了，以后不用再建仓库或配置地址）。
+
+**方法一：VS Code 图形界面（最简单）**
+
+1. 做完上面第 ⑥ 步「提交」后，原来的 **✓ 提交** 按钮会变成蓝色的 **同步更改（Sync Changes）**
+2. 点一下 **同步更改**，等几秒转圈结束就推上去了（也可以点窗口最左下角状态栏里的 `main` 旁边的 **↑↓** 图标）
+
+**方法二：终端命令**
+
+在 VS Code 里按 `` Ctrl+` `` 打开终端，直接输入：
+
+```bash
+git push
+```
+
+如果把 ⑥ 和 ⑦ 合并成三行命令，每次刷完直接敲：
+
+```bash
+git add .
+git commit -m "0027 移除元素"
+git push
+```
 
 > 不用每道题都推送，**每天刷完一次性 push** 就行，GitHub 主页就会多一个绿格子。
+
+### 关于代理 / 不开代理也能推送
+
+- **推荐使用 SSH（端口 443）**：配置好 SSH 公钥后，**开代理、不开代理都能直接 `git push` / `git pull`**，不需要来回改代理设置。
+- **如果某天需要用 HTTPS 走代理 / 取消代理**：
+  - 走代理（Clash 等，端口 `7897`）：`git config --global http.https://github.com.proxy http://127.0.0.1:7897`
+  - 取消代理：`git config --global --unset http.https://github.com.proxy`
 
 ---
 
@@ -215,7 +242,7 @@ git commit -m "0027 移除元素"
 ### 换一台电脑刷题
 
 ```bash
-git clone https://github.com/<你的用户名>/lanqiao-cpp.git
+git clone https://github.com/LiSuhuan/lanqiao-cpp.git
 # 刷完照常 add / commit / push；回到原电脑先 git pull
 ```
 
@@ -233,3 +260,4 @@ git clone https://github.com/<你的用户名>/lanqiao-cpp.git
 | 中文输出乱码 | 尽量别输出中文（OJ 也不需要）；终端任务里已经设置了 UTF-8 |
 | F5 后读不到输入 | 检查 `in.txt` 是否和 .cpp **在同一个文件夹** |
 | `git push` 失败提示 `rejected` | 远端有你本地没有的提交（比如在别的电脑推过）。先 `git pull` 再 `git push` |
+| `git push` 提示 `Connection timed out` 或 `Failed to connect to 127.0.0.1` | 代理状态和 git 配置不一致。改用 SSH 方式（本仓库已配好 `~/.ssh/config` 走 443 端口）可彻底避开；若用 HTTPS，不开代理时执行 `git config --global --unset http.https://github.com.proxy` |
