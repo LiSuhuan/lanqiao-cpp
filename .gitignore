@@ -2,6 +2,5 @@ build/
 *.exe
 *.bin
 *.o
-.cph/
 in.txt
 out.txt
