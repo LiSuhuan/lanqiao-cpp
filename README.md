@@ -4,6 +4,7 @@
 
 > 📖 **每道题怎么建文件、编译、调试、提交 git：见 [WORKFLOW.md](WORKFLOW.md)**
 > 🛠️ **C++ 编译链、MinGW/GCC/MSVC、VS Code 配置与大项目工程指南：见 [docs/CPP_TOOLCHAIN_GUIDE.md](docs/CPP_TOOLCHAIN_GUIDE.md)**
+> 🚀 **研一 → 2029 届大厂 AI Infra 学习与求职路线图：见 [docs/AI_INFRA_ROADMAP.md](docs/AI_INFRA_ROADMAP.md)**
 
 ---
 
