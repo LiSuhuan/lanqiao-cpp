@@ -249,7 +249,7 @@ flowchart LR
 2. **`.vscode/tasks.json`（怎么编译 & 运行）**
    - 本质就是把你不想手敲的终端命令写成 JSON，绑定到 `Ctrl+Shift+B`。
    - 你仓库里几个关键参数的作用：
-     - `-std=c++11`：指定 C++11 标准（对齐蓝桥杯考场）。
+     - `-std=c++11`：指定 C++11 标准（兼容性最好；写大项目推荐改为 `-std=c++17`）。
      - `-O2`：开启二级优化（运行快，但调试时变量可能被优化掉看不见）。
      - `-g -O0`：调试版专用（`-g` 把源码行号/变量名写进 exe 给 gdb 看，`-O0` 关闭优化保证单步不会乱跳）。
      - `-Wall -Wextra`：打开常见警告（比如未初始化变量、有符号/无符号混比，帮你提前抓 Bug）。
@@ -488,7 +488,7 @@ flowchart LR
 | 标准 | 地位 | 常见特性 |
 |---|---|---|
 | C++98 / 03 | 经典老标准 | STL、模板基础 |
-| **C++11** | **现代 C++ 分水岭**（蓝桥杯基准） | `auto`、范围 `for`、Lambda、智能指针（`unique_ptr`/`shared_ptr`）、右值引用与移动语义、`unordered_map`、`std::thread` |
+| **C++11** | **现代 C++ 分水岭** | `auto`、范围 `for`、Lambda、智能指针（`unique_ptr`/`shared_ptr`）、右值引用与移动语义、`unordered_map`、`std::thread` |
 | C++14 / **C++17** | 目前工业界最主流 | 结构化绑定 `auto [a, b]`、`std::optional`、`std::string_view`、`std::filesystem` |
 | C++20 / 23 | 新一代现代 C++ | Concepts、Ranges、协程、`std::format`、`std::print` |
 

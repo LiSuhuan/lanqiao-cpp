@@ -41,7 +41,7 @@
 2. 文件名输入：`0027_remove_element.cpp`，回车
 
 命名规则：**4 位题号 + 下划线 + 英文小写名**。不要用中文、不要有空格。
-卡码网题：`kamacoder/km0058_range_sum.cpp`；蓝桥真题：`lanqiao/2024_provincial_B/a_xxx.cpp`。
+卡码网题：`kamacoder/km0058_range_sum.cpp`。
 
 ### ③ 写 ACM 形式的代码
 
