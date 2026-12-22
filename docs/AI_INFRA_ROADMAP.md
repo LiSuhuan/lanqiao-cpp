@@ -56,9 +56,12 @@ flowchart LR
 4. **Python + PyTorch + Transformer 原理（只学必需部分，不死磕旧模型）**：
    - 跳过 RNN / Word2Vec / 传统 CV，直接用 PyTorch 动手写一个 **mini-Transformer（Decoder-only）**：搞清楚 Q/K/V 矩阵维度、RoPE 位置编码、RMSNorm、SwiGLU、**KV Cache 为什么能省计算**、显存占用怎么算（权重 + 激活 + KV Cache）。
 
-> **阶段 1 验收标准**：
+> **阶段 1 验收标准（可量化自检）**：
 > - 能在 Linux 下用 CMake + C++17 写一个带线程池和基准测试的小项目；
-> - 用 PyTorch 跑通一个开源小模型（如 Qwen 0.5B/1.5B 或 Llama 3 1B/3B）的推理，并能手算它的参数量与 KV Cache 显存。
+> - **Transformer 白板默写**：不看资料画出 Pre-Norm Decoder Block（RMSNorm → Masked Self-Attention → 残差 → RMSNorm → SwiGLU FFN → 残差），标出每步维度 `(B, S, D)`；
+> - **参数量 & 显存手算**：给定 7B 配置（`hidden_dim=4096, num_heads=32, num_layers=32, intermediate=11008, vocab=32000`），手算总参数量（误差 ≤ 20%，参考 ~6.7B）和 KV Cache 显存占用；
+> - **PyTorch 独立训练循环**：不借助 `Trainer`，手写完整 `DataLoader → forward → loss → backward → optimizer.step → checkpoint`，并用 `torch.cuda.memory_summary()` / `torch.profiler` 看显存与耗时；
+> - **Linux 与拓扑直觉**：熟练使用 SSH、`tmux`、`nvidia-smi`；在多卡机上看懂 `nvidia-smi topo -m` 里的 `NV12` / `SYS` / `NODE`；能画出 AllReduce / AllGather / ReduceScatter 数据流并背出 Ring AllReduce 通信量 `≈ 2(N-1)/N × 数据量`。
 
 ---
 
@@ -87,8 +90,14 @@ flowchart LR
    - **`Nsight Systems (nsys)`**：看整条时间轴，找 CPU Launch 瓶颈、GPU 空泡、通信与计算是否重叠。
    - **`Nsight Compute (ncu)`**：钻进单个 Kernel，看 SM Occupancy、Memory Throughput、Warp Stall 原因、Roofline 落点。
 
-> **阶段 2 验收标准**：
-> - GitHub 上有一个高质量的 `cuda-triton-ops` 仓库，含 Benchmark 脚本、`nsys/ncu` 截图分析、优化前后对比表（比如 Softmax / Reduce / RMSNorm / GEMM 的带宽利用率）。
+> **阶段 2 验收标准（吸收 AIInfraGuide 量化检验法）**：
+> - **硬件参数与带宽直觉**：不查资料说出主流卡量级（如 H100：80GB HBM / ~3.35TB/s 带宽 / 50MB L2 / 228KB SM 共享内存），并能估算 `2GB` 梯度在 NVLink vs PCIe Gen5 下的理论传输耗时差异；
+> - **Reduce 三连**：Naive 原子加 → Shared Memory 树形归约 → Warp Shuffle，三个版本跑 `ncu` 对比 throughput 并说清每步省在哪里；
+> - **Bank Conflict 验证**：写一个 32×32 矩阵转置，先制造 32-way bank conflict，再加一列 padding 消除，用 `ncu` 的 Shared Memory 面板验证 conflict 归零；
+> - **GEMM 分块**：Shared Memory Tiling 版在 1024×1024 上达到 cuBLAS 性能的 **50%+**，再进阶 Register Tiling / 双缓冲 / Tensor Core；
+> - **FlashAttention 白板推导**：不看论文画出 tiling 流程，说清 V1（外 KV 内 Q）与 V2（外 Q 内 KV）的循环差异、Online Softmax 如何省掉两次遍历、为什么额外显存从 `O(N²)` 降到 `O(N)`；
+> - **Triton + Profiler**：用 Triton 写出 fused Softmax 对比 PyTorch；能用 `nsys` 找出 CPU/通信/launch 空泡，用 `ncu` 的 SOL 面板判断 Memory-bound 还是 Compute-bound。
+> - 将上述代码、Benchmark、`nsys/ncu` 报告整理成 GitHub 仓库 `cuda-triton-ops`。
 
 ---
 
@@ -96,14 +105,15 @@ flowchart LR
 
 **目标**：从「单算子」升级到「端到端推理系统」，**做出能直接打动字节/阿里/腾讯面试官的简历硬通货**。
 
-1. **精读主流推理引擎源码（二选一吃透，推荐 vLLM 或 SGLang）**：
-   - **PagedAttention** 与 KV Cache 块表管理（类比 OS 虚拟内存分页！）；
-   - **Continuous Batching**（迭代级调度）；
+1. **精读主流推理引擎源码（强烈建议先看 `nano-vllm`，再切 `vLLM` / `SGLang`！）**：
+   - 先读轻量级的 **`nano-vllm`** 建立四层架构全景（配置入口 → 模型骨架与核心算子 → KV Cache / BlockManager → Scheduler & CUDA Graph），再去啃庞大的 `vLLM` / `SGLang` 源码，阻力小很多；
+   - **PagedAttention** 与 KV Cache 块表管理（类比 OS 虚拟内存分页），以及 vLLM V1 通过 FlashAttention / FlashInfer 读取分页 KV 的新架构；
+   - **Continuous Batching**（迭代级调度）与 **Chunked Prefill + 统一 Token Budget 调度**；
    - **Prefix Caching**（RadixAttention）；
-   - **PD 分离（Prefill / Decode Disaggregation）** 原理（为什么 Prefill 是计算密集，Decode 是访存密集）；
-   - **投机采样（Speculative Decoding）**、Chunked Prefill。
+   - **Prefill/Decode 解耦架构（PD 分离）**：为什么 Prefill 计算密集、Decode 访存密集，KV Cache 传输与 Connector，**Goodput 与 SLO 感知调度**；
+   - **投机解码（Speculative Decoding）**：Draft 模型、Medusa、**EAGLE** 与 **MTP** 及其收益边界。
 2. **模型量化与轻量推理（消费级显卡绝佳实战）**：
-   - 理解 INT8 / INT4（AWQ / GPTQ）、FP8、KV Cache 量化的基本原理与精度-速度权衡。
+   - 理解 **W8A8、Weight-only INT4（AWQ/GPTQ）、KV Cache 量化、FP8 与 NVFP4/MXFP4** 的原理、精度-速度权衡及选型。
    - 了解 `llama.cpp` / `TensorRT-LLM` 中的量化推理实现。
 3. **开源社区贡献（校招含金量最高的加分项！）**：
    - 给 **vLLM / SGLang / llama.cpp / Triton / FlashInfer / PyTorch** 提交哪怕 1~3 个真正的 PR（可以是 Bugfix、小算子优化、文档外的新特性支持、某模型适配、单元测试或性能 benchmark）。
@@ -145,11 +155,12 @@ flowchart LR
 
 - **算法**：本仓库 [README.md](../README.md)（代码随想录 + 力扣 Hot 100）
 - **C++ / 工具链**：本仓库 [CPP_TOOLCHAIN_GUIDE.md](CPP_TOOLCHAIN_GUIDE.md)
+- **AI Infra 系统中文知识库（强力推荐搭配使用）**：
+  - **[AIInfraGuide](https://caomaolufei.github.io/AIInfraGuide/)**：体系极全（前置 → CUDA → 分布式训练 → 推理优化 → `nano-vllm` 源码拆解 → 大厂面试宝典），且每层都有可量化的检验标准；建议把它当**主干教材与面试题库**，并用本仓库补足它偏弱的 **现代 C++17 / OS / 网络 / 算法刷题 / 开源 PR 实战**。
 - **GPU & CUDA**：
-  - NVIDIA 官方《CUDA C++ Programming Guide》（按需查）
   - **《Programming Massively Parallel Processors (PMPP)》**（第 4 版，GPU 编程圣经）
   - 开源项目：`siboehm/CUDA_MMM`（SGEMM 逐级优化教程）、`NVIDIA/cutlass`（进阶）
-  - 经典博客：Simon Boehm *How to Optimize a CUDA Matmul Kernel*、*FlashAttention 1/2/3* 论文
+  - 经典论文与博客：Simon Boehm *How to Optimize a CUDA Matmul Kernel*、*Online normalizer calculation for softmax*、*FlashAttention 1/2/3* 论文、*FlashInfer*
 - **Triton**：OpenAI Triton 官方 Tutorials（从 Vector Add、Fused Softmax、Matmul 到 Fused Attention）
-- **推理引擎**：`vllm-project/vllm`、`sgl-project/sglang` 源码与官方设计博客；`lmsys.org` 技术博客（SGLang/RadixAttention/PD 分离等）
-- **分布式与体系结构**：*Megatron-LM* 论文与源码、*DeepSeek-V3 / R1* 技术报告（尤其是 FP8、MLA、DualPipe、DeepEP——2025/2026 面试必考！）
+- **推理引擎**：**`nano-vllm`**（入门拆解）、`vllm-project/vllm`、`sgl-project/sglang` 源码与 `lmsys.org` 技术博客
+- **分布式与前沿架构**：*Megatron-LM* 论文与源码、*DeepSeek-V3 / R1* 技术报告（尤其是 FP8、MLA、DualPipe、DeepEP——2025/2026 面试必考！）
