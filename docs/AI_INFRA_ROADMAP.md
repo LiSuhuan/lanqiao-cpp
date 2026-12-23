@@ -164,6 +164,7 @@ flowchart LR
 - **Triton**：OpenAI Triton 官方 Tutorials（从 Vector Add、Fused Softmax、Matmul 到 Fused Attention）
 - **推理引擎**：**`nano-vllm`**（入门拆解）、`vllm-project/vllm`、`sgl-project/sglang` 源码与 `lmsys.org` 技术博客
 - **分布式与前沿架构**：*Megatron-LM* 论文与源码、*DeepSeek-V3 / R1* 技术报告（尤其是 FP8、MLA、DualPipe、DeepEP——2025/2026 面试必考！）
+- **RL 后训练与 RL Infra（阶段 3 选读）**：本仓库 [docs/LLM_RL_FOR_INFRA.md](LLM_RL_FOR_INFRA.md)（REINFORCE → PPO → DPO → GRPO 系统视角与 `veRL` 资源）
 
 ---
 
