@@ -164,3 +164,45 @@ flowchart LR
 - **Triton**：OpenAI Triton 官方 Tutorials（从 Vector Add、Fused Softmax、Matmul 到 Fused Attention）
 - **推理引擎**：**`nano-vllm`**（入门拆解）、`vllm-project/vllm`、`sgl-project/sglang` 源码与 `lmsys.org` 技术博客
 - **分布式与前沿架构**：*Megatron-LM* 论文与源码、*DeepSeek-V3 / R1* 技术报告（尤其是 FP8、MLA、DualPipe、DeepEP——2025/2026 面试必考！）
+
+---
+
+## 六、NVIDIA AI Infra 真题查漏补缺（2026 面试实战对照）
+
+> 以下考点来自真实的 **NVIDIA AI Infra 一面 + 五轮车轮面**。**不要现在（阶段 1）就焦虑去啃 Hopper/Blackwell 细节**，按下面的「学习时机」自然消化即可：
+
+### 放到阶段 2（学 CUDA & Profiler 时顺手吃透）
+
+1. **`GPU Util` 很高 ≠ 真实效率高**（高频陷阱）：
+   - `nvidia-smi` 的 `GPU-Util` 只表示采样周期内**是否有任意 kernel 在运行**（就算只占了 1 个 SM 也会显示 100%）。
+   - 真正衡量效率要看 `ncu` / `nsys` 里的 **`SM Active`、`SM Occupancy`、`Tensor Core Utilization`、`Memory Throughput (SOL)`**。
+2. **SIMT vs SIMD 区别**：
+   - SIMD（CPU AVX/NEON）：单指令同时操作打包向量，所有通道强绑定；
+   - SIMT（GPU Warp）：32 个线程逻辑上各自有寄存器/分支路径，硬件按 Warp 调度；遇到分支分歧（Warp Divergence）需串行执行再掩码合并。
+3. **除了 Memory-bound / Compute-bound 之外的第三类瓶颈**（FlashAttention 深度追问）：
+   - **SFU（特殊函数单元）瓶颈**：`exp` / `log` / `rcp`（Softmax 里的指数运算）比 Tensor Core 矩阵乘慢得多；
+   - **Latency-bound**：数据依赖、同步屏障（`__syncthreads()`）、小任务 launch 开销；
+   - **Wave Quantization**：Grid 的 Block 数不能整除 SM 波次导致最后一波空转；
+   - **Warp Stall**（长计分板等待、内存节流等）。
+4. **手写算子进阶追问（现场推导，不死记）**：
+   - **GEMM**：除了写代码，还要能**现场推分块维度、Shared Memory 占用、算术强度（Arithmetic Intensity）与复杂度**；
+   - **RMSNorm**：写完后要能回答「**能不能像 FlashAttention 一样做 tiling / single-pass 归约**」。
+
+### 放到阶段 3（读推理引擎、看论文 & 面试前冲刺）
+
+5. **GPU 硬件代际演进 + FlashAttention v1–v4 联动**：
+   - **Ampere (A100)**：`cp.async` 异步拷贝、TF32 / BF16、FA1/FA2；
+   - **Hopper (H100)**：**`TMA`（Tensor Memory Accelerator）** 硬件异步多维张量搬运、**`WGMMA`** Warp-Group 指令、FP8、**FA3**（异步流水线 + Warp Specialization）；
+   - **Blackwell (B200)**：**`TMEM`（Tensor Memory，片上专用张量内存）**、FP4 / MXFP4、新一代 `tcgen05` 与 **FA4** 演进。
+6. **FP8 vs INT8 & 量化分工（权重 / 激活 / KV Cache）**：
+   - **FP8**（如 E4M3/E5M2）带指数位，动态范围大、适合处理激活值里的 Outlier；**INT8** 均匀分布，对离群值敏感；
+   - 熟悉不同对象的常见量化策略：Weight-only INT4（AWQ/GPTQ）、W8A8、**KV Cache 非对称量化（如 KIVI：Key 按 channel、Value 按 token 量化）**。
+7. **ZeRO-3 下为什么 `fwd` 和 `bwd` 耗时不同**：
+   - 假设线性层 `Y = WX`，前向和反向的通信量（AllGather 参数 / ReduceScatter 梯度）量级相同，但**反向要同时计算 `dX` 和 `dW` 两次矩阵乘，计算量约为前向的 2 倍**（还会叠加通信-计算重叠差异）。
+8. **NCCL & RDMA 深入原理（别只背名词）**：
+   - **NCCL**：Ring vs Tree 算法选择、NVLink/PCIe 拓扑感知、Proxy Thread 驱动通信；
+   - **RDMA**：不只是 Kernel Bypass，还包括 **零拷贝、注册内存（MR）、队列对（QP/CQ）、InfiniBand vs RoCE v2、GPUDirect RDMA（显存直通网卡）**。
+9. **系统架构设计题（控制面 vs 数据面）& 体系结构权衡**：
+   - 读 `nano-vllm` / `vLLM` 时主动画图区分：**控制面（Scheduler、BlockManager、请求排队/抢占）** vs **数据面（ModelRunner、CUDA Graph、KV Cache 传输、NCCL）**；
+   - 体系结构直觉题（如「固定片上面积设计芯片」）：能从 **算力单元（ALU/Tensor Core） vs 片上 SRAM/Cache 面积、访存带宽与功耗平衡** 出发分析。
+
