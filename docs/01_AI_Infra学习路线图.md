@@ -1,147 +1,72 @@
-# 研一 → 2029 届大厂 AI Infra 高配版学习与求职路线图（8 个月 · 每天 5~6 小时）
+# 研一 → 2029 届大厂 AI Infra 执行手册（8 个月 · 每天 5~6 小时）
 
-> **定位**：三年制硕士（2029 届毕业），2026 年 12 月起步，执行 **8:2 策略**（80% 主攻 **AI Infra**，20% 精选 [x86OS & TCP/IP](05_底层系统与嵌入式拓展_x86OS与TCPIP.md) 底层核心模块保底）。
-> **投入强度**：**每天 5~6 小时（中高强度）**，8 个月打满互联网大厂（字节/阿里/腾讯/小红书）、大模型厂（DeepSeek/MiniMax/Kimi/智谱/阶跃）与 T0/T1/T2 芯片厂（NVIDIA/AMD/Intel/华为昇腾/平头哥/寒武纪/摩尔/地平线）的**全部核心硬技能**。
-> **关键里程碑**：**2027 年 9~10 月冲第一段大厂 AI Infra 日常实习** → **2028 年 3~5 月冲 2029 届暑期转正实习（目标 50W–90W+ SSP）**。
-> **配套报告**：[26 家头部企业待遇与技术栈](02_26家大厂与芯片厂待遇及技术栈.md) · [大模型 RL / RL Infra 指南](04_大模型强化学习与RL_Infra指南.md) · [C++ 工具链指南](03_C++编译链与大项目指南.md)
+> **定位**：三年制硕士（2029 届毕业），2026 年 12 月起步，执行 **8:2 策略**（80% 主攻 **AI Infra**，20% 精选 [x86OS & TCP/IP](05_底层系统与嵌入式拓展_x86OS与TCPIP.md) 核心模块保底）。
+> **投入强度**：**每天 5~6 小时**，8 个月打满字节/阿里/腾讯/小红书、DeepSeek/MiniMax/Kimi/智谱/阶跃及 NVIDIA/AMD/华为昇腾/平头哥/寒武纪/摩尔/地平线 的核心硬技能。
+> **本机硬件**：WSL2 Ubuntu 24.04（已配好 `gcc 13.3 / cmake / ninja / gdb / qemu / nasm`）+ `RTX 3060 Laptop 6GB`（阶段 2 可直接练基础 CUDA）+ 实验室 `3090/4090`。
+> **关键里程碑**：**2027.09–10 冲第一段日常实习** → **2028.03–05 冲 2029 届暑期转正（目标 50W–90W+ SSP）**。
+> **配套文档**：[26 家大厂与芯片厂待遇及技术栈](02_26家大厂与芯片厂待遇及技术栈.md) · [C++ 编译链与大项目指南](03_C++编译链与大项目指南.md) · [大模型强化学习与 RL Infra 指南](04_大模型强化学习与RL_Infra指南.md) · [底层系统与嵌入式拓展](05_底层系统与嵌入式拓展_x86OS与TCPIP.md)
 
 ---
 
-## 一、总体时间轴（2026.12 → 2028 秋招）
+## 一、总体时间轴与每日切分
 
 ```mermaid
 flowchart LR
-    P1["阶段 1：地基满配<br/>2026.12 - 2027.02<br/>(2.5 个月)<br/>C++17 + OS/网络精选<br/>Hot100 + Transformer"] --> P2["阶段 2：GPU/算子/DSL<br/>2027.03 - 2027.05<br/>(2.5 个月)<br/>CUDA + PTX + CuTe<br/>Triton/TileLang + ncu"]
-    P2 --> P3["阶段 3：编译器+推理+RL<br/>2027.05 - 2027.08<br/>(3 个月)<br/>LLVM/MLIR + nano-vllm<br/>vLLM/SGLang PR + veRL"]
-    P3 --> P4["阶段 4：日常实习<br/>2027.09 - 2028.03<br/>冲字节/阿里/腾讯/芯片厂<br/>补齐多机集群与 RDMA"]
-    P4 --> P5["阶段 5：暑期转正 & 秋招<br/>2028.03 - 2028.10<br/>2029 届暑期转正<br/>冲 SSP Offer"]
+    P1["阶段 1：地基满配<br/>2026.12 - 2027.02<br/>(2.5 个月 / ~75 天)"] --> P2["阶段 2：GPU/算子/DSL<br/>2027.03 - 2027.05<br/>(2.5 个月 / ~75 天)"]
+    P2 --> P3["阶段 3：编译器+推理+RL<br/>2027.05 - 2027.08<br/>(3 个月 / ~90 天)"]
+    P3 --> P4["阶段 4：日常实习<br/>2027.09 - 2028.03"]
+    P4 --> P5["阶段 5：暑期转正 & 秋招<br/>2028.03 - 2028.10"]
 ```
 
-### 每天 5~6 小时推荐切分模板
-- **1.5 小时**：算法刷题（保持手感，后期降到每天 1~2 道复习 Hot 100 / Hard）
-- **3.0 小时**：当前阶段核心技能 + 动手写代码/跑实验
-- **0.5~1.0 小时**：看 `AIInfraGuide` / 论文 / 源码 + 复盘写 GitHub README 与定量笔记
+**每天 5~6 小时固定切分**：
+- **1.5h**：算法刷题（本仓库 `01_array` ~ `11_graph` → 力扣 Hot 100 → 每周 1~2 道 Hard）
+- **3.0h**：按下面表格推进**当前步骤的动手代码 / 实验 / 源码**
+- **0.5~1.0h**：阅读对应章节 / 论文 / 整理定量笔记到 GitHub
 
 ---
 
-## 二、分阶段硬核路线（打满 26+ 厂最大公约数）
+## 二、阶段 1：系统地基与算法满配（2026.12 – 2027.02，约 75 天）
 
-### 阶段 1：系统地基与算法满配（2026.12 – 2027.02，约 2.5 个月）
-
-**目标**：一次性把 **算法、现代 C++17、Linux 工程化、OS/网络精选、Transformer + PyTorch** 打到面试免担心水平。
-
-1. **算法刷题（本仓库主线）**：
-   - 刷完代码随想录全部核心专题 + **力扣 Hot 100**（尤其：LRU 146、快排/归并、链表翻转、滑动窗口、单调栈/队列、DP、图论/并查集）。
-   - **目标**：Medium 20 分钟内白板 AC；芯片厂（如摩尔线程）可能考 Hard，每周额外过 1~2 道经典 Hard。
-2. **Linux + 现代 C++17 + 工程化**：
-   - 在 Windows 开启 **WSL2（Ubuntu）**，VS Code `Remote-WSL` 开发。
-   - 掌握 `CMake`、`Ninja`、`GDB`、`perf`、`AddressSanitizer (ASan)`。
-   - 现代 C++17：智能指针、右值引用/移动语义、RAII、模板基础、多线程并发（`thread`/`mutex`/`condition_variable`/`atomic`）、内存对齐与 **CPU Cache 友好编程**。
-3. **20% 底层内功精选（按 [05_底层系统与嵌入式拓展_x86OS与TCPIP.md](05_底层系统与嵌入式拓展_x86OS与TCPIP.md)）**：
-   - 只精学 4 块：**虚拟内存分页**（映射 PagedAttention）、**进程调度与锁**、**内存池/`pktbuf` 零拷贝缓冲**、**TCP 状态机/滑动窗口/重传/Socket**（理解 RDMA 为何 Bypass 内核）。
-4. **PyTorch + Transformer + 硬件定量手算入门**：
-   - 跳过老旧 RNN/传统 CV，直接跟着 `AIInfraGuide` 前置章节 + Karpathy `nanoGPT` 手写 **Pre-Norm Decoder-only Transformer**（Q/K/V、RoPE、RMSNorm、SwiGLU、KV Cache）。
-   - **养成「定量手算」习惯**（字节/地平线高频必考）：
-     - 给定 `7B` 配置手算参数量（误差 ≤ 20%，约 ~6.7B）与 KV Cache 显存；
-     - 给定模型与显卡参数，手算 **理论吞吐上限**（例如：`3B` 模型跑 `300 token/s` 是算力瓶颈还是显存带宽瓶颈？）。
-
-> **阶段 1 验收标准**：
-> - 本仓库 Hot 100 过完一遍；Linux 下 CMake + C++17 写出带线程池与 benchmark 的小工程；
-> - 白板默写 Pre-Norm Decoder Block + 维度 `(B, S, D)`；
-> - 手写完整 PyTorch 训练循环并用 `torch.cuda.memory_summary()` / `torch.profiler` 看显存与耗时；
-> - 看懂 `nvidia-smi topo -m`（`NV12`/`SYS`/`NODE`）与 Ring AllReduce 通信量公式 `≈ 2(N-1)/N × 数据量`。
+| 步骤 | 预计周期 | 具体资料 / 直达链接（看到哪几章） | 要敲的代码 / 项目 | 验收标准（怎么算学完） |
+|---|---|---|---|---|
+| **1.1 算法与数据结构** | 全程贯穿（每天 1.5h） | • [代码随想录](https://programmercarl.com/)（数组→链表→哈希→字符串→栈队列→二叉树→回溯→贪心→DP→图论）<br>• [力扣 Hot 100](https://leetcode.cn/studyplan/top-100-liked/)<br>• [卡码网](https://kamacoder.com/)（图论与 ACM 输入输出） | 本仓库 `01_array/` ~ `11_graph/`（`01~05` 已预置骨架与 CPH） | Hot 100 独立过一遍；Medium 20 分钟 AC；能白板手撕 LRU(146)、快排、归并、链表翻转、滑动窗口、常见 DP |
+| **1.2 Linux 与命令行基本功** | 第 1 周（5 天） | • [MIT Missing Semester 中文版](https://missing-semester-cn.github.io/)：只看 **Shell、Vim、Git、调试与性能分析** 4 讲<br>• [AIInfraGuide 前置 · 第 1 章](https://caomaolufei.github.io/AIInfraGuide/) | VS Code `Remote-WSL` 连入已配好的 Ubuntu 24.04，熟悉 `ssh / tmux / htop / nvidia-smi / grep / perf` | 脱离鼠标完成建目录、编译、tmux 后台跑任务、`git push` |
+| **1.3 现代 C++17 与工程化** | 第 2–4 周（18 天） | • [C++ 编译链与大项目指南](03_C++编译链与大项目指南.md)（全文精读）<br>• [cppreference / learncpp.com](https://www.learncpp.com/)：重点看 **智能指针、右值引用/移动语义、Lambda、模板、`std::thread/mutex/condition_variable/atomic`**<br>• [Modern CMake 入门](https://cliutils.gitlab.io/modern-cmake/)（前 3 章） | 新建 GitHub 小仓库 `cpp-threadpool-bench`：用 **CMake + C++17** 写一个**带任务队列的线程池**，对比有无锁/不同内存对齐（False Sharing）耗时，并开 **ASan (`-fsanitize=address,undefined`)** 与 `gdb` 跑通 | 项目零内存泄漏/零越界；能口述 `unique_ptr` vs `shared_ptr`、移动语义、缓存行伪共享、Debug vs Release 差异 |
+| **1.4 20% 底层内功（OS + 网络精选）** | 第 5–6 周（14 天） | • [底层系统与嵌入式拓展](05_底层系统与嵌入式拓展_x86OS与TCPIP.md)（只看标 ⭐ 的 4 块）<br>• 辅助教材：《操作系统导论 OSTEP》只看 **虚拟内存/分页、锁、条件变量** 章节 | 读懂并摘录笔记：x86os 的**页表映射 + 互斥锁/调度**；tcpip 的 **定长内存池 + `pktbuf` + TCP 状态机/滑动窗口/重传** | 能画出虚拟地址→页表→物理页映射；说清**为什么系统调用和内核 TCP 协议栈有拷贝开销**（为 RDMA/PagedAttention 铺路） |
+| **1.5 PyTorch + Transformer + 定量手算** | 第 7–10 周（25 天） | • [AIInfraGuide · 前置知识 第 2–6 章](https://caomaolufei.github.io/AIInfraGuide/)（数学直觉、Transformer 全系列、PyTorch 快速入门、GPU 硬件概论、集合通信基础）<br>• 视频：Karpathy [Let's build GPT from scratch](https://www.youtube.com/watch?v=kCc8FmEb1nY)（B 站有中字）<br>• [PyTorch 60 Minute Blitz](https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html) | 在 WSL2 / 实验室卡上手写 **mini-Llama（Pre-Norm Decoder-only）**：RMSNorm + RoPE + Causal Self-Attention + SwiGLU FFN + **KV Cache**；跑一次完整训练循环 + `torch.cuda.memory_summary()` / `torch.profiler` | ① 白板默写 Block 结构与 `(B, S, D)` 维度；<br>② **定量手算**：7B 参数量（误差 ≤ 20%）、KV Cache 显存、以及「3B 模型跑 300 token/s 瓶颈是算力还是带宽」；<br>③ 看懂 `nvidia-smi topo -m` 与 Ring AllReduce 公式 `2(N-1)/N × 数据量` |
 
 ---
 
-### 阶段 2：GPU 架构 + CUDA / PTX / CuTe + Triton / TileLang（2027.03 – 2027.05，约 2.5 个月）
+## 三、阶段 2：GPU 架构 + CUDA / PTX / CuTe + Triton / TileLang（2027.03 – 2027.05，约 75 天）
 
-**目标**：**不仅会写 CUDA，还要能下钻到寄存器/PTX、用上新一代 DSL（CuTe / TileLang / Triton），并会用 Profiler 拿硬数据说话。**
+> **统一产出仓库**：建一个 GitHub 仓库 **`cuda-cute-triton-ops`**，下面每一步写完都往里放代码 + Benchmark 脚本 + `ncu`/`nsys`/`ptxas` 分析截图，**这就是你简历上最硬的项目 1**。
 
-1. **GPU 硬件与核心模型**：
-   - SM、Warp（32 线程）、**SIMT vs SIMD**、Thread/Block/Grid、Register、Shared Memory、L1/L2 Cache、HBM/GDDR、**Roofline 模型**。
-   - **消除高频误区**：`nvidia-smi` 的 `GPU-Util` ≠ 真实效率，必须看 **`SM Active` / `SM Occupancy` / `Tensor Core Util` / `SOL`**。
-2. **CUDA C++ 经典算子逐级优化（手撕面试王牌）**：
-   - 按顺序从 Naive 压到极限，**每一步记录带宽利用率 / TFLOPS 和 `ncu` 截图**：
-     1. **Reduce 三连**：原子加 → Shared Mem 树形归约 → Warp Shuffle（`__shfl_down_sync`）
-     2. **32×32 矩阵转置**：制造 32-way Bank Conflict → `+1` padding 归零（`ncu` 验证）
-     3. **Online Softmax & RMSNorm**（能回答「**RMSNorm 能否像 FlashAttention 一样做 tiling / single-pass 归约**」）
-     4. **SGEMM / HGEMM**：Global → Shared Tiling → Register Tiling → 向量化 `float4` → 双缓冲/流水线 → Tensor Core（WMMA/MMA）；**能现场推分块维度、共享内存占用与算术强度**
-     5. **简化版 FlashAttention V1/V2**（白板推导外/内循环顺序差异与 `O(N²)` → `O(N)` 显存下降）
-3. **进阶底层（冲字节 Seed / NVIDIA / 平头哥必备）**：
-   - **PTX / SASS 汇编与寄存器剖析**：学会用 `cuobjdump -sass` / `ptxas -v` 看寄存器数量、Spill（溢出到本地内存）、共享内存占用与访存指令（`LDG`/`STS`/`LDS`）。
-   - **CuTe（CUTLASS 3.x）入门**：理解 Layout / Swizzle / Tile 抽象，尝试用 CuTe 重写一版 Tiled GEMM。
-   - **第三类瓶颈诊断**：除了 Memory-bound / Compute-bound，还要懂 **SFU（`exp`/`softmax`）瓶颈、Latency-bound、Wave Quantization、Warp Stall**。
-4. **现代算子 DSL**：
-   - **OpenAI Triton**：写 fused Softmax、RMSNorm、Fused SwiGLU、Fused Attention，对比 CUDA 开发效率与性能。
-   - **TileLang**（2026/2027 算子新热门）：体验 tile-level 编程并复现 1 个 GEMM 或 Attention kernel。
-5. **Profiler 工具链**：
-   - **`Nsight Systems (nsys)`**：看整条时间线（CPU Launch 开销、GPU 空泡、通信计算重叠）。
-   - **`Nsight Compute (ncu)`**：钻单 Kernel（SOL、Bank Conflict、Occupancy、Warp Stall、Roofline）。
-
-> **阶段 2 验收标准**：
-> - GitHub 仓库 **`cuda-cute-triton-ops`** 上线：含 Reduce / Transpose / Online Softmax / RMSNorm / GEMM（**1024×1024 达 cuBLAS 50%+**）/ 简化 FlashAttention / Triton & TileLang 版本，附 **`nsys/ncu` 截图与 `ptxas` 寄存器分析报告**。
+| 步骤 | 预计周期 | 具体资料 / 直达链接 | 要敲的代码 / 项目 | 验收标准（怎么算学完） |
+|---|---|---|---|---|
+| **2.1 GPU 硬件与 CUDA 基础** | 第 1–2 周（12 天） | • [AIInfraGuide · CUDA 第 1–2 章](https://caomaolufei.github.io/AIInfraGuide/)（编程模型、内存模型、Warp、Occupancy、同步/原子操作）<br>• 书籍：《Programming Massively Parallel Processors (PMPP)》第 4 版 **Ch 1–6**<br>• 速查：[NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/) | 在 `RTX 3060`（WSL2）或实验室卡上装好 CUDA Toolkit，写 **Vector Add** + **32×32 矩阵转置（先制造 32-way Bank Conflict，再 `+1` padding 归零）** | 讲清 `thread/warp/block/grid/SM`、**SIMT vs SIMD**、HBM/L2/Shared/Register 层级、`GPU-Util` ≠ `SM Active`；`ncu` 验证转置 Bank Conflict 降为 0 |
+| **2.2 经典访存算子：Reduce / Softmax / RMSNorm** | 第 3–4 周（14 天） | • [AIInfraGuide · CUDA 第 3、5 章](https://caomaolufei.github.io/AIInfraGuide/)<br>• 论文：*Online normalizer calculation for softmax*（NVIDIA）<br>• 博客：OneFlow *如何实现高效的 Softmax CUDA kernel* | ① **Reduce 三连**：原子加 → Shared 树形归约 → Warp Shuffle（`__shfl_down_sync`）；<br>② **Naive Softmax → Online Softmax**；<br>③ **RMSNorm**（思考能否像 FA 一样做 single-pass / tiling） | 3 版 Reduce 跑 `ncu` 对比带宽利用率，说清每步省掉什么开销；手算并达到显卡理论显存带宽的 **80%+** |
+| **2.3 算子之王：GEMM 逐级优化** | 第 5–6 周（16 天） | • [AIInfraGuide · CUDA 第 4 章](https://caomaolufei.github.io/AIInfraGuide/)<br>• 必跟项目：[siboehm/CUDA_MMM](https://github.com/siboehm/CUDA_MMM) & 博客 *How to Optimize a CUDA Matmul Kernel*（从 Kernel 1 到 Kernel 10）<br>• 进阶参考：[NVIDIA/cutlass](https://github.com/NVIDIA/cutlass)（仅看文档与结构） | 从 Naive SGEMM 一路优化到：**Shared Tiling → 1D/2D Register Tiling → `float4` 向量化 → 双缓冲 → Tensor Core (WMMA)** | `1024×1024`（及 `4096×4096`）达到 **cuBLAS 50%+**（能冲到 70–80% 更佳）；**能不背答案现场推分块维度、共享内存大小和算术强度** |
+| **2.4 FlashAttention V1/V2 + PTX/汇编剖析** | 第 7–8 周（14 天） | • [AIInfraGuide · CUDA 第 6 章](https://caomaolufei.github.io/AIInfraGuide/)<br>• 论文：*FlashAttention V1* / *V2* / *V3*（重点看 V1/V2 算法与 V3 异步流水线）<br>• 工具手册：[Nsight Compute Guide](https://docs.nvidia.com/nsight-compute/)、[Nsight Systems Guide](https://docs.nvidia.com/nsight-systems/) | ① 用 CUDA 写出**简化版 Forward FlashAttention**（FP16/FP32，小 `head_dim=64`）；<br>② 用 `ptxas -v` / `cuobjdump -sass` 分析自己 GEMM/FA 的寄存器数、Spill 与访存指令 | ① 白板推导 FA V1（外 KV 内 Q）vs V2（外 Q 内 KV）与 `O(N²)→O(N)` 显存下降；<br>② 说清 **第三类瓶颈**（SFU `exp`/Latency-bound/Wave Quantization/Warp Stall）；<br>③ 用 `nsys`+`ncu` 写出一篇优化复盘 |
+| **2.5 新一代 DSL：Triton + CuTe + TileLang** | 第 9–10 周（14 天） | • [OpenAI Triton 官方教程](https://triton-lang.org/main/getting-started/tutorials/index.html)（前 4 篇：Vector Add、Fused Softmax、Matmul、Fused Attention）<br>• [CuTe 官方文档（CUTLASS 3.x）](https://github.com/NVIDIA/cutlass/tree/main/media/docs/cpp/cute)<br>• **TileLang**：GitHub 搜索 `tile-ai/tilelang` 看官方 README 与 GEMM/FA 示例 | ① Triton 重写 Fused Softmax / RMSNorm / Fused Attention；<br>② CuTe 重写 1 版 Tiled GEMM（理解 Layout/Swizzle）；<br>③ TileLang 复现 1 个 GEMM 或 Attention 示例 | 能在面试中清晰对比 **CUDA C++ / CuTe / Triton / TileLang** 的编程抽象、适用场景与性能差异 |
 
 ---
 
-### 阶段 3：AI 编译器（LLVM/MLIR）+ 推理引擎（vLLM/SGLang）+ RL Infra（veRL）（2027.05 – 2027.08，约 3 个月）
+## 四、阶段 3：AI 编译器 + 推理引擎 + 分布式 + RL Infra（2027.05 – 2027.08，约 90 天）
 
-**目标**：**同时具备「推理引擎系统 + 编译器基础 + RL Infra」三大高薪筹码，做出 2 个硬核项目 + 开源 PR，直通字节/阿里/腾讯/芯片厂 T0–T1。**
+> **统一产出**：① **项目 2**（基于 `vLLM`/`SGLang`/`veRL` 的端到端性能优化实验报告）；② **1~3 个真实合并的开源 PR**。
 
-1. **AI 编译器核心基础（补齐芯片厂与 T0/T1 刚需）**：
-   - **LLVM 基础**：IR（SSA 形式）、常用 Pass（DCE/LICM/Vectorization）概念、编译流程与前端/中端/后端分工。
-   - **MLIR 入门**：Dialect、Operation、Region/Block、Pass、Lowering 概念；跑通 **MLIR Toy Tutorial** 或用 **Triton/Inductor** 看一次算子融合与图编译 IR。
-   - **`torch.compile`**：理解 Dynamo / AOTAutograd / Inductor 与 Graph Break 定位。
-2. **大模型推理引擎源码与前沿架构**：
-   - 先精读轻量级 **`nano-vllm`** 建立四层架构（区分 **控制面 Scheduler/BlockManager vs 数据面 ModelRunner/CUDA Graph/NCCL**），再切入 **`vLLM` / `SGLang`**。
-   - 吃透核心机制：PagedAttention（与 vLLM V1 + FlashInfer）、Continuous Batching、**Chunked Prefill + Token Budget**、Prefix Caching / **RadixAttention**、**PD 解耦（Goodput / SLO 感知调度 / KV Connector）**、投机解码（Medusa / **EAGLE / MTP**）。
-   - **量化全栈**：W8A8、Weight-only INT4（AWQ/GPTQ）、**FP8 vs INT8 数值分布差异**、**NVFP4/MXFP4**、**KV Cache 非对称量化（KIVI）**；在 3090/4090 上实测对比 TTFT、TPOT、Throughput 与精度。
-3. **分布式训练、GPU 代际演进与通信**：
-   - **GPU 代际 + FA v1–v4**：Ampere（`cp.async`、FA1/2）→ Hopper（**`TMA`、`WGMMA`、FP8、FA3**）→ Blackwell（**`TMEM`、FP4、FA4**）。
-   - **并行策略**：DP/DDP/ZeRO(1/2/3)/FSDP、TP（Megatron 切法）、PP、CP、EP（MoE）；搞清 **ZeRO-3 下 `fwd` 与 `bwd` 通信量相同但耗时不同**（`Y=WX` 反向计算量 ≈ 2×）。
-   - **NCCL & RDMA**：Ring vs Tree 算法、拓扑感知、Proxy Thread；RDMA 零拷贝、MR、QP/CQ、RoCE v2 / IB、GPUDirect RDMA。
-   - **DeepSeek-V3/R1 必考特性**：MLA、FP8 混合精度、DualPipe、DeepEP。
-4. **RL Infra 必学（按 [04_大模型强化学习与RL_Infra指南.md](04_大模型强化学习与RL_Infra指南.md)）**：
-   - 理解 `REINFORCE → PPO → DPO → GRPO → DAPO/GSPO` 演进与显存账本；
-   - 单卡用 `TRL (GRPOTrainer)` 跑通 `Qwen + GSM8K` 最小闭环，记录 Rollout 占比；
-   - 精读 **`veRL`（HybridFlow）**：Ray 单控制器、`DataProto`、Hybrid Engine、**`SGLang/vLLM` 权重同步（GPU P2P/NCCL + Resharding）**、共卡混部 vs 分离部署、Agentic RL（Sandbox + Loss Mask）。
-5. **国产芯片生态认知（可选 1 周，通投芯片厂加分）**：
-   - 了解国产主流软件栈的对应关系：**华为昇腾（CANN / Ascend C / HCCL）**、**寒武纪（MLU-Link / CNCL / MagicMind）**、**AMD（ROCm / HIP）**、**摩尔线程（MUSA）**——面试能讲清「CUDA 概念如何映射到国产卡」即可。
-6. **开源 PR 冲刺（校招含金量最高！）**：
-   - 给 **`vLLM` / `SGLang` / `veRL` / `llama.cpp` / `Triton` / `FlashInfer`** 提交并合并 **1~3 个真实 PR**（Bugfix、小算子优化、单元测试、量化/模型适配或 Benchmark）。
-
-> **阶段 3 验收标准**：
-> - 简历具备 **「2 个硬核项目 + 1~3 个开源 PR」**：
->   - 项目 1：`cuda-cute-triton-ops`（含 `ncu/nsys/ptxas` 量化优化报告）；
->   - 项目 2：基于 `vLLM` / `SGLang` / `veRL` 的端到端推理或 RL 性能优化实验（含 TTFT / TPOT / Throughput / 显存实测对比表）。
+| 步骤 | 预计周期 | 具体资料 / 直达链接 | 要敲的代码 / 项目 | 验收标准（怎么算学完） |
+|---|---|---|---|---|
+| **3.1 AI 编译器基础（LLVM / MLIR / `torch.compile`）** | 第 1–2 周（14 天） | • [LLVM Kaleidoscope 教程](https://llvm.org/docs/tutorial/)（只看第 1–4 章建立 IR/SSA/Pass 概念）<br>• [MLIR 官方 Toy Tutorial](https://mlir.llvm.org/docs/Tutorials/Toy/)（跑通 Ch 1–5）<br>• [PyTorch `torch.compile` 官方指南](https://pytorch.org/tutorials/intermediate/torch_compile_tutorial.html) | 在 WSL2 编译跑通 MLIR Toy Tutorial（或写 1 个最小 Dialect/Pass Demo）；用 `torch.compile` 对阶段 1 的 mini-Llama 测速并抓一次 **Graph Break** | 讲清前端→中端 IR/Pass→后端分工、SSA 形式、MLIR Dialect/Lowering、以及 Dynamo/AOTAutograd/Inductor 职责 |
+| **3.2 推理引擎源码：`nano-vllm` → `vLLM` / `SGLang`** | 第 3–5 周（21 天） | • [AIInfraGuide · 推理优化 第 1–3、6–7 章](https://caomaolufei.github.io/AIInfraGuide/)<br>• 源码：[vllm-project/vllm](https://github.com/vllm-project/vllm) & [sgl-project/sglang](https://github.com/sgl-project/sglang)<br>• 博客：[LMSYS Blog](https://lmsys.org/blog/)（RadixAttention、PD 分离、SGLang 调度） | ① 按 `AIInfraGuide` 逐文件读透 **`nano-vllm`**；<br>② 在 3090/4090 上部署 `vLLM` / `SGLang` 跑 `Qwen2.5-7B`，压测并画出 **TTFT / TPOT / Throughput** 曲线，验证 Prefix Cache 与 Chunked Prefill 收益 | 能画出 **控制面（Scheduler / BlockManager）vs 数据面（ModelRunner / CUDA Graph / NCCL）** 架构图；说清 PagedAttention、Continuous Batching、RadixAttention、PD 解耦与 Goodput/SLO |
+| **3.3 量化全栈与投机解码** | 第 6 周（7 天） | • [AIInfraGuide · 推理优化 第 4–5 章](https://caomaolufei.github.io/AIInfraGuide/)<br>• 论文：*AWQ*、*KIVI*（KV Cache 非对称量化）、*EAGLE* / *Medusa* | 在 3090/4090 上用 `vLLM` 实测对比 `FP16 vs INT4(AWQ) vs FP8 vs KV Cache 量化` 的显存、吞吐与精度变化 | 讲清 **FP8 (E4M3/E5M2) vs INT8 数值分布差异**、Outlier 问题、KIVI 量化方式（Key 按 channel / Value 按 token）、NVFP4/MXFP4 与投机解码收益边界 |
+| **3.4 分布式训练、GPU 代际与 NCCL/RDMA** | 第 7–8 周（12 天） | • [AIInfraGuide · 分布式训练](https://caomaolufei.github.io/AIInfraGuide/)（重点看显存账本、DDP/FSDP/ZeRO、TP/PP/CP/EP、MoE）<br>• 论文：*Megatron-LM*、*DeepSeek-V3 / R1* 技术报告（重点看 **MLA / FP8 / DualPipe / DeepEP**）<br>• NVIDIA Hopper / Blackwell 架构白皮书（重点看 **TMA / WGMMA / TMEM / FP4**） | 在双卡 3090/4090（若有）上跑通一次 **PyTorch DDP/FSDP** 对比，用 `NCCL_DEBUG=INFO` 看通信拓扑与耗时 | 说清 **ZeRO-3 下 `fwd`/`bwd` 耗时差**（`Y=WX` 反向计算 ≈ 2×）、**Ampere→Hopper→Blackwell + FA v1–v4** 演进、NCCL Ring/Tree 与 **RDMA 零拷贝/QP/MR/GPUDirect** |
+| **3.5 RL Infra 实战（`TRL` + `veRL`）** | 第 9–10 周（14 天） | • [大模型强化学习与 RL Infra 指南](04_大模型强化学习与RL_Infra指南.md)（全文精读）<br>• 论文：*DeepSeekMath/R1*（GRPO）、*DAPO*、*HybridFlow (veRL)*<br>• 仓库：[huggingface/trl](https://github.com/huggingface/trl)、[verl-project/verl](https://github.com/verl-project/verl) | ① 单卡用 `TRL (GRPOTrainer)` 跑通 `Qwen 0.5B/1.5B + GSM8K`，记录 Rollout vs Train 耗时占比；<br>② 读 `veRL` 的 `ray_trainer.py`、`DataProto`、`WorkerGroup` 及 `SGLang/vLLM` 权重同步路径 | 讲清 `PPO（4模型）→ DPO → GRPO（砍 Critic）→ DAPO` 演进、`veRL` 单控制器 + Hybrid Engine、GPU P2P/NCCL 权重同步、共卡 vs 分离、Agentic RL Sandbox & Loss Mask |
+| **3.6 国产卡生态认知 + 开源 PR 冲刺** | 第 11–13 周（22 天） | • [26 家大厂与芯片厂待遇及技术栈](02_26家大厂与芯片厂待遇及技术栈.md)<br>• 官方文档概览：华为昇腾 `CANN / Ascend C / HCCL`、寒武纪 `CNCL / MLU-Link`、AMD `ROCm / HIP` | 给 **`vLLM` / `SGLang` / `veRL` / `llama.cpp` / `Triton` / `FlashInfer`** 筛选 `good first issue`，提交并争取合并 **1~3 个真实 PR**（Bugfix / 测试 / 小算子 / 文档外的模型适配 / Benchmark） | 简历定稿：**2 个硬核项目 + 1~3 个 PR 链接**，每个要点全部有量化指标（带宽利用率 / TTFT / TPOT / Throughput） |
 
 ---
 
-### 阶段 4：冲大厂日常实习（2027.09 – 2028.03，研二）
+## 五、阶段 4 & 5：冲日常实习 → 暑期转正 → 2029 届秋招
 
-- **投递梯队（见 [02_26家大厂与芯片厂待遇及技术栈.md](02_26家大厂与芯片厂待遇及技术栈.md)）**：
-  - 互联网/大模型：字节（Seed/AML/火山）、阿里（通义/PAI/平头哥）、腾讯（混元/腾讯云）、小红书、DeepSeek、MiniMax、Kimi、智谱、阶跃、百度、美团、快手；
-  - 芯片/智驾/机器人：NVIDIA、AMD、Intel、华为昇腾/海思、寒武纪、摩尔线程、沐曦、壁仞、地平线、昆仑芯、后摩智能、大疆。
-- **实习核心目标**：把学校里摸不到的 **万卡集群、RDMA/RoCE、线上 PD 分离、真实分布式故障恢复** 全补齐！
-
----
-
-### 阶段 5：2029 届暑期转正实习 & 秋招（2028.03 – 2028.10）
-
-- **2028 年 3~5 月**：拿 1 段大厂日常实习 + 开源 PR 去冲核心组 **暑期转正实习**（锁定 **50W–90W+ SSP**）。
-- **保底策略**：同步投递传统基础架构 / C++ 后端 / 芯片软件栈 T1–T2，保证手里稳稳有高性价比 Offer。
-
----
-
-## 三、核心教材与资源清单（少而精）
-
-- **主干知识库 + 面试宝典**：**[AIInfraGuide](https://caomaolufei.github.io/AIInfraGuide/)**（搭配本仓库使用）
-- **算法与 C++**：[README.md](../README.md) · [03_C++编译链与大项目指南.md](03_C++编译链与大项目指南.md)
-- **GPU / CUDA / CuTe / TileLang**：
-  - 《Programming Massively Parallel Processors (PMPP)》第 4 版
-  - `siboehm/CUDA_MMM` · `NVIDIA/cutlass`（CuTe 教程）· **TileLang 官方文档** · **OpenAI Triton Tutorials**
-  - *Online normalizer calculation for softmax* · *FlashAttention 1/2/3/4* · *FlashInfer*
-- **AI 编译器**：**MLIR 官方 Toy Tutorial** · LLVM 官方 Kaleidoscope 教程（挑核心看）
-- **推理引擎**：`nano-vllm` · `vllm-project/vllm` · `sgl-project/sglang` · `lmsys.org` 博客
-- **RL 后训练 & RL Infra**：[04_大模型强化学习与RL_Infra指南.md](04_大模型强化学习与RL_Infra指南.md) · `verl-project/verl` · `OpenRLHF` · `huggingface/trl`
-- **分布式与体系结构**：*Megatron-LM* · *DeepSeek-V3 / R1* 技术报告（MLA / FP8 / DualPipe / DeepEP）
-- **底层内功（20% 精选）**：[05_底层系统与嵌入式拓展_x86OS与TCPIP.md](05_底层系统与嵌入式拓展_x86OS与TCPIP.md)（虚拟内存分页、调度与锁、内存池/`pktbuf`、TCP/Socket）
+- **2027.09 – 2028.03（研二日常实习）**：拿着 2 个项目 + PR 通投 [02_26家大厂与芯片厂待遇及技术栈.md](02_26家大厂与芯片厂待遇及技术栈.md) 里的互联网/大模型/芯片厂 T0–T2，目标补齐学校里摸不到的 **多机多卡集群、RDMA/RoCE、线上 PD 分离与故障恢复**。
+- **2028.03 – 2028.10（暑期转正 & 秋招）**：主攻带转正名额的暑期实习冲 **50W–90W+ SSP**，同步投递传统基础架构 / C++ 后端 / 芯片软件栈保底。
