@@ -3,10 +3,10 @@
 目标：**夯实数据结构与算法基础（面试机试 + 编程思维）**，主线跟 [代码随想录](https://programmercarl.com/) + 力扣 Hot 100 / 卡码网。
 
 > 📖 **每道题怎么建文件、编译、调试、提交 git：见 [WORKFLOW.md](WORKFLOW.md)**
-> 🛠️ **C++ 编译链、MinGW/GCC/MSVC、VS Code 配置与大项目工程指南：见 [docs/CPP_TOOLCHAIN_GUIDE.md](docs/CPP_TOOLCHAIN_GUIDE.md)**
-> 🚀 **研一 → 2029 届大厂 AI Infra 学习与求职路线图：见 [docs/AI_INFRA_ROADMAP.md](docs/AI_INFRA_ROADMAP.md)**
-> 🧩 **底层系统 / 嵌入式拓展（李述铜 x86OS & TCP/IP）：见 [docs/SYSTEMS_OS_TCPIP_GUIDE.md](docs/SYSTEMS_OS_TCPIP_GUIDE.md)**
-> 💰 **26 家头部企业（互联网 + 大模型 + 半导体芯片）校招待遇与技术栈：见 [docs/COMPANIES_AI_INFRA_PAY_2026.md](docs/COMPANIES_AI_INFRA_PAY_2026.md)**
+> 🛠️ **C++ 编译链、MinGW/GCC/MSVC、VS Code 配置与大项目工程指南：见 [docs/03_C++编译链与大项目指南.md](docs/03_C++编译链与大项目指南.md)**
+> 🚀 **研一 → 2029 届大厂 AI Infra 学习与求职路线图：见 [docs/01_AI_Infra学习路线图.md](docs/01_AI_Infra学习路线图.md)**
+> 🧩 **底层系统 / 嵌入式拓展（李述铜 x86OS & TCP/IP）：见 [docs/05_底层系统与嵌入式拓展_x86OS与TCPIP.md](docs/05_底层系统与嵌入式拓展_x86OS与TCPIP.md)**
+> 💰 **26 家头部企业（互联网 + 大模型 + 半导体芯片）校招待遇与技术栈：见 [docs/02_26家大厂与芯片厂待遇及技术栈.md](docs/02_26家大厂与芯片厂待遇及技术栈.md)**
 
 ---
 

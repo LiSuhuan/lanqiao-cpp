@@ -1,9 +1,9 @@
 # 研一 → 2029 届大厂 AI Infra 高配版学习与求职路线图（8 个月 · 每天 5~6 小时）
 
-> **定位**：三年制硕士（2029 届毕业），2026 年 12 月起步，执行 **8:2 策略**（80% 主攻 **AI Infra**，20% 精选 [x86OS & TCP/IP](SYSTEMS_OS_TCPIP_GUIDE.md) 底层核心模块保底）。
+> **定位**：三年制硕士（2029 届毕业），2026 年 12 月起步，执行 **8:2 策略**（80% 主攻 **AI Infra**，20% 精选 [x86OS & TCP/IP](05_底层系统与嵌入式拓展_x86OS与TCPIP.md) 底层核心模块保底）。
 > **投入强度**：**每天 5~6 小时（中高强度）**，8 个月打满互联网大厂（字节/阿里/腾讯/小红书）、大模型厂（DeepSeek/MiniMax/Kimi/智谱/阶跃）与 T0/T1/T2 芯片厂（NVIDIA/AMD/Intel/华为昇腾/平头哥/寒武纪/摩尔/地平线）的**全部核心硬技能**。
 > **关键里程碑**：**2027 年 9~10 月冲第一段大厂 AI Infra 日常实习** → **2028 年 3~5 月冲 2029 届暑期转正实习（目标 50W–90W+ SSP）**。
-> **配套报告**：[26 家头部企业待遇与技术栈](COMPANIES_AI_INFRA_PAY_2026.md) · [大模型 RL / RL Infra 指南](LLM_RL_FOR_INFRA.md) · [C++ 工具链指南](CPP_TOOLCHAIN_GUIDE.md)
+> **配套报告**：[26 家头部企业待遇与技术栈](02_26家大厂与芯片厂待遇及技术栈.md) · [大模型 RL / RL Infra 指南](04_大模型强化学习与RL_Infra指南.md) · [C++ 工具链指南](03_C++编译链与大项目指南.md)
 
 ---
 
@@ -37,7 +37,7 @@ flowchart LR
    - 在 Windows 开启 **WSL2（Ubuntu）**，VS Code `Remote-WSL` 开发。
    - 掌握 `CMake`、`Ninja`、`GDB`、`perf`、`AddressSanitizer (ASan)`。
    - 现代 C++17：智能指针、右值引用/移动语义、RAII、模板基础、多线程并发（`thread`/`mutex`/`condition_variable`/`atomic`）、内存对齐与 **CPU Cache 友好编程**。
-3. **20% 底层内功精选（按 [SYSTEMS_OS_TCPIP_GUIDE.md](SYSTEMS_OS_TCPIP_GUIDE.md)）**：
+3. **20% 底层内功精选（按 [05_底层系统与嵌入式拓展_x86OS与TCPIP.md](05_底层系统与嵌入式拓展_x86OS与TCPIP.md)）**：
    - 只精学 4 块：**虚拟内存分页**（映射 PagedAttention）、**进程调度与锁**、**内存池/`pktbuf` 零拷贝缓冲**、**TCP 状态机/滑动窗口/重传/Socket**（理解 RDMA 为何 Bypass 内核）。
 4. **PyTorch + Transformer + 硬件定量手算入门**：
    - 跳过老旧 RNN/传统 CV，直接跟着 `AIInfraGuide` 前置章节 + Karpathy `nanoGPT` 手写 **Pre-Norm Decoder-only Transformer**（Q/K/V、RoPE、RMSNorm、SwiGLU、KV Cache）。
@@ -100,7 +100,7 @@ flowchart LR
    - **并行策略**：DP/DDP/ZeRO(1/2/3)/FSDP、TP（Megatron 切法）、PP、CP、EP（MoE）；搞清 **ZeRO-3 下 `fwd` 与 `bwd` 通信量相同但耗时不同**（`Y=WX` 反向计算量 ≈ 2×）。
    - **NCCL & RDMA**：Ring vs Tree 算法、拓扑感知、Proxy Thread；RDMA 零拷贝、MR、QP/CQ、RoCE v2 / IB、GPUDirect RDMA。
    - **DeepSeek-V3/R1 必考特性**：MLA、FP8 混合精度、DualPipe、DeepEP。
-4. **RL Infra 必学（按 [LLM_RL_FOR_INFRA.md](LLM_RL_FOR_INFRA.md)）**：
+4. **RL Infra 必学（按 [04_大模型强化学习与RL_Infra指南.md](04_大模型强化学习与RL_Infra指南.md)）**：
    - 理解 `REINFORCE → PPO → DPO → GRPO → DAPO/GSPO` 演进与显存账本；
    - 单卡用 `TRL (GRPOTrainer)` 跑通 `Qwen + GSM8K` 最小闭环，记录 Rollout 占比；
    - 精读 **`veRL`（HybridFlow）**：Ray 单控制器、`DataProto`、Hybrid Engine、**`SGLang/vLLM` 权重同步（GPU P2P/NCCL + Resharding）**、共卡混部 vs 分离部署、Agentic RL（Sandbox + Loss Mask）。
@@ -118,7 +118,7 @@ flowchart LR
 
 ### 阶段 4：冲大厂日常实习（2027.09 – 2028.03，研二）
 
-- **投递梯队（见 [COMPANIES_AI_INFRA_PAY_2026.md](COMPANIES_AI_INFRA_PAY_2026.md)）**：
+- **投递梯队（见 [02_26家大厂与芯片厂待遇及技术栈.md](02_26家大厂与芯片厂待遇及技术栈.md)）**：
   - 互联网/大模型：字节（Seed/AML/火山）、阿里（通义/PAI/平头哥）、腾讯（混元/腾讯云）、小红书、DeepSeek、MiniMax、Kimi、智谱、阶跃、百度、美团、快手；
   - 芯片/智驾/机器人：NVIDIA、AMD、Intel、华为昇腾/海思、寒武纪、摩尔线程、沐曦、壁仞、地平线、昆仑芯、后摩智能、大疆。
 - **实习核心目标**：把学校里摸不到的 **万卡集群、RDMA/RoCE、线上 PD 分离、真实分布式故障恢复** 全补齐！
@@ -135,13 +135,13 @@ flowchart LR
 ## 三、核心教材与资源清单（少而精）
 
 - **主干知识库 + 面试宝典**：**[AIInfraGuide](https://caomaolufei.github.io/AIInfraGuide/)**（搭配本仓库使用）
-- **算法与 C++**：[README.md](../README.md) · [CPP_TOOLCHAIN_GUIDE.md](CPP_TOOLCHAIN_GUIDE.md)
+- **算法与 C++**：[README.md](../README.md) · [03_C++编译链与大项目指南.md](03_C++编译链与大项目指南.md)
 - **GPU / CUDA / CuTe / TileLang**：
   - 《Programming Massively Parallel Processors (PMPP)》第 4 版
   - `siboehm/CUDA_MMM` · `NVIDIA/cutlass`（CuTe 教程）· **TileLang 官方文档** · **OpenAI Triton Tutorials**
   - *Online normalizer calculation for softmax* · *FlashAttention 1/2/3/4* · *FlashInfer*
 - **AI 编译器**：**MLIR 官方 Toy Tutorial** · LLVM 官方 Kaleidoscope 教程（挑核心看）
 - **推理引擎**：`nano-vllm` · `vllm-project/vllm` · `sgl-project/sglang` · `lmsys.org` 博客
-- **RL 后训练 & RL Infra**：[LLM_RL_FOR_INFRA.md](LLM_RL_FOR_INFRA.md) · `verl-project/verl` · `OpenRLHF` · `huggingface/trl`
+- **RL 后训练 & RL Infra**：[04_大模型强化学习与RL_Infra指南.md](04_大模型强化学习与RL_Infra指南.md) · `verl-project/verl` · `OpenRLHF` · `huggingface/trl`
 - **分布式与体系结构**：*Megatron-LM* · *DeepSeek-V3 / R1* 技术报告（MLA / FP8 / DualPipe / DeepEP）
-- **底层内功（20% 精选）**：[SYSTEMS_OS_TCPIP_GUIDE.md](SYSTEMS_OS_TCPIP_GUIDE.md)（虚拟内存分页、调度与锁、内存池/`pktbuf`、TCP/Socket）
+- **底层内功（20% 精选）**：[05_底层系统与嵌入式拓展_x86OS与TCPIP.md](05_底层系统与嵌入式拓展_x86OS与TCPIP.md)（虚拟内存分页、调度与锁、内存池/`pktbuf`、TCP/Socket）
